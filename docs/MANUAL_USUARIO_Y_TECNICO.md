@@ -1,267 +1,382 @@
 # 🌿 Manual Técnico y de Usuario — GulupaScan (Android & iOS)
 
-> **Documento Oficial de Divulgación y Operación Técnica**  
-> **Universidad Nacional de Colombia (Sede Medellín) & Colaboradores**  
-> **Versión de la Aplicación:** `0.3.0` (Android) / `2.0.0` (iOS)  
-> **Pipeline de Inteligencia Artificial:** `YOLOv8n-seg` en cascada (2 etapas ONNX)  
+> **Documento de Construcción Técnica y Operación de la Herramienta**  
+> **Universidad Nacional de Colombia · Facultad de Ciencias Agrarias y Facultad de Ingeniería**  
+> **Versión de la Aplicación:** `0.4.0` (Android e iOS)  
+> **Inteligencia artificial:** dos modelos `YOLO26n-seg` en ONNX; el de lesiones es el modelo v2, entrenado con anotación manual  
 
 ---
 
 ## 📑 Tabla de Contenidos
 
 1. [Resumen Ejecutivo y Propósito](#1-resumen-ejecutivo-y-propósito)
-2. [Estado en GitHub e Integridad del Repositorio](#2-estado-en-github-e-integridad-del-repositorio)
-3. [Flujo de Trabajo Paso a Paso con la Muestra Real](#3-flujo-de-trabajo-paso-a-paso-con-la-muestra-real)
+2. [Autoría, Equipo y Apoyo Institucional](#2-autoría-equipo-y-apoyo-institucional)
+3. [Flujo de Trabajo Paso a Paso](#3-flujo-de-trabajo-paso-a-paso)
 4. [Pipeline de Inteligencia Artificial (ONNX en 2 Etapas)](#4-pipeline-de-inteligencia-artificial-onnx-en-2-etapas)
 5. [Impacto de las 5 Resoluciones de Entrada](#5-impacto-de-las-5-resoluciones-de-entrada)
-6. [Pantallazos y Funcionamiento Módulo por Módulo (Android & iOS)](#6-pantallazos-y-funcionamiento-módulo-por-módulo-android--ios)
+6. [Desempeño del Modelo](#6-desempeño-del-modelo)
+7. [Pantallazos y Funcionamiento Módulo por Módulo (Android & iOS)](#7-pantallazos-y-funcionamiento-módulo-por-módulo-android--ios)
    - [Módulo 1: Autenticación y Perfil del Productor](#módulo-1-autenticación-y-perfil-del-productor)
-   - [Módulo 2: Cámara y Selector Dinámico de 5 Resoluciones](#módulo-2-cámara-y-selector-dinámico-de-5-resoluciones)
+   - [Módulo 2: Cámara y Selector de 5 Resoluciones](#módulo-2-cámara-y-selector-de-5-resoluciones)
    - [Módulo 3: Procesamiento en el Teléfono (ONNX Offline)](#módulo-3-procesamiento-en-el-teléfono-onnx-offline)
    - [Módulo 4: Tipos de Daño Detectados](#módulo-4-tipos-de-daño-detectados)
    - [Módulo 5: Detalle del Daño y Escala Visual de Severidad 1–10](#módulo-5-detalle-del-daño-y-escala-visual-de-severidad-110)
    - [Módulo 6: Resultado Final, Exportación PDF y Compartir](#módulo-6-resultado-final-exportación-pdf-y-compartir)
-   - [Módulo 7: Métricas Técnicas y Diagnóstico del Modelo](#módulo-7-métricas-técnicas-y-diagnóstico-del-modelo)
-   - [Módulo 8: Historial Local de Diagnósticos](#módulo-8-historial-local-de-diagnósticos)
-   - [Módulo 9: Alertas Fitosanitarias y Umbrales Críticos](#módulo-9-alertas-fitosanitarias-y-umbrales-críticos)
-   - [Módulo 10: Perfil, Configuración y Personalización](#módulo-10-perfil-configuración-y-personalización)
-   - [Módulo 11: Guía de Toma de Fotografías](#módulo-11-guía-de-toma-de-fotografías)
-   - [Módulo 12: Información Técnica del Equipo y Créditos](#módulo-12-información-técnica-del-equipo-y-créditos)
-7. [Arquitectura de Software y Código Fuente](#7-arquitectura-de-software-y-código-fuente)
-8. [Instrucciones de Compilación y Ejecución](#8-instrucciones-de-compilación-y-ejecución)
+   - [Módulo 7: Detalles Técnicos y Métricas de Inferencia](#módulo-7-detalles-técnicos-y-métricas-de-inferencia)
+   - [Módulo 8: Información Técnica y Desempeño Medido](#módulo-8-información-técnica-y-desempeño-medido)
+   - [Módulo 9: Historial Local de Diagnósticos](#módulo-9-historial-local-de-diagnósticos)
+   - [Módulo 10: Alertas Fitosanitarias](#módulo-10-alertas-fitosanitarias)
+   - [Módulo 11: Perfil, Configuración y Personalización](#módulo-11-perfil-configuración-y-personalización)
+   - [Módulo 12: Guía de Toma de Fotografías](#módulo-12-guía-de-toma-de-fotografías)
+   - [Módulo 13: Acerca de Nosotros](#módulo-13-acerca-de-nosotros)
+8. [Versión iOS](#8-versión-ios)
+9. [Arquitectura de Software y Código Fuente](#9-arquitectura-de-software-y-código-fuente)
+10. [Instrucciones de Compilación y Ejecución](#10-instrucciones-de-compilación-y-ejecución)
 
 ---
 
 ## 1. Resumen Ejecutivo y Propósito
 
-**GulupaScan** es una solución móvil multiplataforma (**Android** nativo en Jetpack Compose y **iOS** nativo en SwiftUI) concebida para la detección, diagnóstico y cuantificación porcentual de enfermedades que afectan al fruto de la **gulupa** (*Passiflora edulis* f. *edulis*), con foco prioritario en la **Sarna o Roña** (*Cladosporium oxysporum / Cladosporium cladosporioides*), la **Antracnosis** (*Colletotrichum gloeosporioides*) y la **Mancha de aceite** (*Xanthomonas axonopodis* pv. *passiflorae*).
+**GulupaScan** es una aplicación móvil nativa para **Android** (Jetpack Compose) e **iOS** (SwiftUI) que detecta y cuantifica los daños epidérmicos del fruto de la **gulupa** (*Passiflora edulis* f. *edulis*): **antracnosis** (*Colletotrichum gloeosporioides*), **mancha de aceite** (*Xanthomonas axonopodis* pv. *passiflorae*) y **sarna o roña** (*Cladosporium cladosporioides*).
 
-A diferencia de las aplicaciones convencionales que dependen obligatoriamente de conexión a internet o servidores en la nube, **GulupaScan opera 100% en modo local (*On-Device Offline*)** mediante el motor optimizado **ONNX Runtime**, permitiendo al agricultor y al asistente técnico obtener diagnósticos precisos en menos de 2 segundos directamente en la parcela o finca rural, sin señal celular.
+La app funciona **sin conexión**: los modelos ONNX corren en el procesador del teléfono con **ONNX Runtime**. Entrega el porcentaje del fruto afectado por cada daño, el grado en una escala de 1 a 10 y la categoría comercial, y genera un reporte en PDF.
 
----
-
-## 2. Estado en GitHub e Integridad del Repositorio
-
-> [!NOTE]
-> **Respuesta a la consulta sobre GitHub:**  
-> **No tienes que modificar nada adicional en GitHub**. El repositorio remoto `https://github.com/jf-floresriera/gulupascaner` se encuentra en un estado impecable:
-> - Todas las ramas de características fueron integradas a `main` sin conflictos.
-> - Todos los flujos de integración continua en **GitHub Actions** (`Compilar APK Android con Gradle`) finalizaron en **éxito (`success`)**.
-> - Se preservaron íntegros los submódulos, la documentación del proyecto y los modelos rastreados mediante **Git LFS** (`.onnx` de 3.2 MB).
-
-### Insignias (*Achievements*) Ganadas en GitHub:
-1. 🦈 **Pull Shark (x2 - Nivel Plata):** Desbloqueada al fusionar **17 Pull Requests** en el repositorio.
-2. ⚡ **Quickdraw:** Desbloqueada al abrir y cerrar issues/PRs en menos de 5 minutos con resolución automatizada.
-3. 🎯 **YOLO:** Desbloqueada al fusionar cambios directos verificados por pruebas continuas.
-4. 👥 **Pair Extraordinaire:** Desbloqueada gracias a los metadatos de autoría compartida (`Co-authored-by`) para los investigadores y desarrolladores de la Universidad Nacional.
+Desde la versión **0.4.0**, el modelo de lesiones es el **modelo v2** (YOLO26n-seg entrenado con 883 fotos anotadas a mano). En las 109 fotos de prueba, la severidad que calcula la app concuerda con la anotada con un **CCC de 0,89** y un **error medio de 5,2 puntos porcentuales**; la versión 0.3.0 tenía un CCC de 0,14. En un emulador de Android analiza una foto en unos **0,3 s**.
 
 ---
 
-## 3. Flujo de Trabajo Paso a Paso con la Muestra Real
+## 2. Autoría, Equipo y Apoyo Institucional
 
-Para la validación de este manual se empleó la fotografía real tomada en campo:  
-`WhatsApp Image 2026-11-02 at 6.45.15 PM.jpeg` (`960 × 1280` píxeles, cámara móvil).
+### Equipo
+| Integrante | Facultad |
+|:---|:---|
+| **Jesús Enrique Flores-Riera** | Facultad de Ciencias Agrarias |
+| **Joaquín Guillermo Ramírez-Gil** | Profesor Asociado, Facultad de Ciencias Agrarias |
+| **Luis Alberto Castillo Sanabria** | Facultad de Ciencias Agrarias |
+| **Diego Humberto Lavado González** | Facultad de Ingeniería |
+| **Daniel Felipe Ahumada Hernández** | Facultad de Ingeniería |
+
+Todos pertenecen a la **Universidad Nacional de Colombia (UNAL)**.
+
+### Apoyo Institucional
+El proyecto contó con el apoyo de la **Universidad Nacional de Colombia** y del **Laboratorio de Agrocomputación y Análisis Epidemiológico** de la **Facultad de Ciencias Agrarias**.
+
+### Repositorio y documentos relacionados
+- Código fuente, modelos ONNX (gestionados con **Git LFS**) y esta documentación: <https://github.com/jf-floresriera/gulupascaner>
+- Informe completo del modelo v2: [`docs/informe/INFORME_GulupaScan_v2.md`](informe/INFORME_GulupaScan_v2.md)
+- Artículo en formato IEEE (Word, PDF y LaTeX): [`docs/articulo/`](articulo/README.md)
+- Código, resultados y figuras del entrenamiento: [`entrenamiento/`](../entrenamiento/README.md)
+
+---
+
+## 3. Flujo de Trabajo Paso a Paso
+
+Las imágenes de este manual se generaron con la foto de prueba [`docs/fotos_prueba/2_mancha_aceite.jpg`](fotos_prueba/2_mancha_aceite.jpg) (`1536 × 2048` píxeles), la misma de las capturas de la app.
 
 ```mermaid
 flowchart TD
-    A["1. Fotografía en Campo (960×1280 px)"] --> B["2. Selector de Resolución (Baja, Media, Alta, Original, Ultra)"]
-    B --> C["3. Etapa A: ONNX gulupa_fruto.onnx (480×480 px)"]
-    C --> D["4. Aislamiento y Recorte con Margen 10% y Fondo Gris"]
-    D --> E["5. Etapa B: ONNX gulupa_lesiones.onnx (640×640 px)"]
-    E --> F["6. Cálculo de Severidad: Área Lesión / Área Fruto"]
-    F --> G["7. Visualización en Escala 1–10 y Reporte PDF"]
+    A["1. Foto (cámara o galería)"] --> B["2. Reducción según la resolución elegida"]
+    B --> C["3. Modelo A: gulupa_fruto.onnx (480×480 px) localiza el fruto"]
+    C -- fruto encontrado --> D["4. Recorte con margen del 10 % y fondo gris 114"]
+    C -- sin fruto --> P["Plan B: la foto completa va al Modelo B"]
+    D --> E["5. Modelo B: gulupa_lesiones.onnx (640×640 px) segmenta fruto y lesiones"]
+    P --> E
+    E --> F["6. Severidad: área de lesiones / área del fruto"]
+    F --> G["7. Grado 1–10, categoría comercial y reporte PDF"]
 ```
 
 ---
 
 ## 4. Pipeline de Inteligencia Artificial (ONNX en 2 Etapas)
 
-La aplicación ejecuta un pipeline en cascada compuesto por dos redes neuronales convolucionales de segmentación de instancias basadas en la arquitectura **YOLOv8n-seg**:
+La aplicación encadena dos redes de segmentación de instancias **YOLO26n-seg**:
 
-### 1. Etapa A: Localización y Aislamiento del Fruto (`gulupa_fruto.onnx`)
-- **Resolución de entrada de la red:** `480 × 480` píxeles con preprocesamiento *letterbox* (relleno con color neutro 114).
-- **Función:** Detecta la coordenada espacial del fruto en el encuadre general y genera una máscara booleana que separa el fruto de hojas, ramas, manos del evaluador o suelo.
-- **Resultado en la muestra real:** Detección de fruto con **80.56% de confianza**.
+| | Modelo A (`gulupa_fruto.onnx`) | Modelo B (`gulupa_lesiones.onnx`) |
+|:---|:---|:---|
+| Función | Localiza el fruto en la foto completa | Segmenta el fruto y las tres lesiones sobre el recorte |
+| Entrada | `480 × 480` px | `640 × 640` px |
+| Formato | int8, 3,1 MB | fp32 con NMS dentro del grafo, 10,7 MB |
+| Origen | Versión 0.3.0 (sin cambios) | Modelo v2, nuevo en la 0.4.0 |
+| Clases | 0 fruto | 0 fruto, 1 antracnosis, 2 mancha de aceite, 3 sarna |
 
-| 1. Fotografía original | 2. Detección y máscara Etapa A (480x480) | 3. Recorte centrado con fondo neutro |
+### 1. Etapa A: localización del fruto
+- La foto se escala a `480 × 480` con *letterbox* (relleno gris 114).
+- El modelo devuelve la caja y la máscara del fruto, que lo separan de hojas, manos, mesa o suelo.
+- **En la foto de prueba:** fruto encontrado con **96,7 %** de confianza.
+
+| 1. Foto original | 2. Detección y máscara del Modelo A | 3. Recorte con fondo gris |
 |:---:|:---:|:---:|
-| ![Original](assets/onnx_01_original.jpg) | ![Etapa A](assets/onnx_02_etapa_a_caja_mascara.jpg) | ![Recorte](assets/onnx_03_recorte_fondo_gris.jpg) |
+| ![Original](manual/assets/onnx_01_original.jpg) | ![Etapa A](manual/assets/onnx_02_etapa_a_caja_mascara.jpg) | ![Recorte](manual/assets/onnx_03_recorte_fondo_gris.jpg) |
 
-### 2. Recorte Inteligente y Supresión de Fondo
-- Se toma la caja delimitadora del fruto y se le añade un **margen de seguridad del 10%**.
-- Los píxeles situados fuera del contorno del fruto se sustituyen por un gris neutro balanceado `RGB(128, 128, 128)`, eliminando posibles falsos positivos generados por el fondo agrícola.
+### 2. Recorte y supresión del fondo
+- A la caja del fruto se le suma un **margen del 10 %**.
+- Todo lo que queda fuera de la máscara del fruto se pinta de gris **`RGB(114, 114, 114)`**: es el mismo fondo de las fotos con las que se entrenó el Modelo B. La versión 0.3.0 usaba gris 128.
+- **Plan B:** si el Modelo A no encuentra el fruto, el Modelo B analiza la foto completa, y el resultado se acepta solo si detecta el fruto con confianza ≥ 0,5. Si tampoco lo encuentra, la app pide repetir la foto.
 
-### 3. Etapa B: Segmentación de Lesiones Fitosanitarias (`gulupa_lesiones.onnx`)
-- **Resolución de entrada de la red:** `640 × 640` píxeles.
-- **Función:** Analiza minuciosamente la superficie del fruto recortado, discriminando entre tejido vegetal sano y síntomas de **Sarna (*Scab*)**, **Antracnosis (*Anthracnose*)** o **Mancha de aceite (*Oil spot*)**.
-- **Resultado en la muestra real:** Segmentación precisa de costras corchosas de Sarna con **área afectada del 32.59%** (en inferencia de referencia pura) y **36.3%** en visualización con interpolación móvil.
+### 3. Etapa B: segmentación de fruto y lesiones
+- El recorte se escala a `640 × 640`.
+- El modelo segmenta el fruto y cada lesión: **antracnosis**, **mancha de aceite** o **sarna**.
+- **En la foto de prueba:** mancha de aceite en el **22,3 %** del fruto, sin otras lesiones; la app en el emulador da el mismo valor.
 
-| 4. Máscara binaria Etapa B (640x640) | 5. Superposición RGBA de lesiones | 6. Diagnóstico final fusionado |
+| 4. Máscara del Modelo B | 5. Superposición de lesiones | 6. Resultado final |
 |:---:|:---:|:---:|
-| ![Máscara B](assets/onnx_04_etapa_b_mascara.png) | ![Overlay B](assets/onnx_05_etapa_b_overlay.png) | ![Resultado Final](assets/onnx_06_resultado_final.jpg) |
+| ![Máscara B](manual/assets/onnx_04_etapa_b_mascara.png) | ![Overlay B](manual/assets/onnx_05_etapa_b_overlay.png) | ![Resultado Final](manual/assets/onnx_06_resultado_final.jpg) |
+
+### 4. Severidad y clasificación
+- **Severidad (%) = 100 × área(lesiones ∩ fruto) / área(fruto ∪ lesiones)**, total y por tipo de daño.
+- Por debajo de **0,5 %** el fruto se informa como sano.
+- **Categoría comercial** según la severidad total: sano o Calidad Extra (< 0,5 %), **Categoría I** (< 10 %), **Categoría II** (10–30 %) y **descarte** (≥ 30 %).
 
 ---
 
 ## 5. Impacto de las 5 Resoluciones de Entrada
 
-### ¿Se debe reentrenar el modelo para soportar resoluciones altas?
 > [!IMPORTANT]
-> **No es necesario reentrenar los modelos**. Los modelos ONNX ya tienen fijadas sus matrices matemáticas internas (`480×480` para el fruto y `640×640` para las lesiones).  
-> Lo que configuramos en la app es la **resolución de captura del sensor de la cámara y del escalado previo**. Al permitir resoluciones mayores, la imagen conserva bordes más nítidos y detalles corchosos diminutos antes del reescalado interno.
+> **No es necesario reentrenar los modelos** para usar resoluciones altas. Los modelos tienen fija su entrada (`480×480` y `640×640`); lo que cambia es cuántos píxeles conserva la foto antes de recortar el fruto.
 
-Se incorporó un selector dinámico en la barra inferior de la cámara con **5 niveles configurables con un solo toque**:
+La barra inferior de la cámara y la pantalla de **Configuración** ofrecen **5 niveles**: **Baja · 640 px**, **Media · 1024 px**, **Alta · 2048 px** (por defecto), **Original** (sensor completo) y **Ultra 2×2** (1 pasada global + 4 cuadrantes superpuestos del recorte).
 
-![Comparativa de Resoluciones](assets/onnx_07_comparativa_resoluciones.jpg)
+![Comparativa de Resoluciones](manual/assets/onnx_07_comparativa_resoluciones.jpg)
 
-### Matriz Comparativa de Rendimiento (Evaluada con la foto real):
+### Comparación con la foto de prueba
+Medida en el PC con la réplica en Python de la cadena (`scripts/generar_manual.py`); los tiempos son del PC, no de un teléfono.
 
-| Modo de Resolución | Lado Mayor | Dimensiones de Entrada | Tiempo de Inferencia | Confianza Fruto | Severidad Sarna | Recomendación Agronómica |
-|:---|:---:|:---:|:---:|:---:|:---:|:---|
-| **Baja (640p)** | 640 px | `480 × 640` px | **187 ms** | 92.3 % | 30.20 % | Ideal para teléfonos antiguos o escaneos rápidos en lote. |
-| **Media (1024p)** | 1024 px | `768 × 1024` px | **285 ms** | 89.9 % | 0.00 % *(filtro)* | Balance estándar para procesadores de gama de entrada. |
-| **Alta (2K - Por defecto)** | 2048 px | `960 × 1280` px | **300 ms** | 80.6 % | **32.59 %** | **Óptimo recomendado**: Máxima precisión en síntomas pequeños. |
-| **Original (Sensor)** | Sin límite | `960 × 1280` px | **358 ms** | 80.6 % | **32.59 %** | Emplea la resolución nativa directa sin remuestreo previo. |
-| **Ultra (4K / 2×2)** | 4096 px | `960 × 1280` px | **261 ms** | 80.6 % | **32.59 %** | Máxima fidelidad en sensores de alta gama (48 MP / 108 MP). |
+| Modo de resolución | Foto que entra | Recorte del fruto | Confianza del fruto | Severidad | Tiempo (PC) |
+|:---|:---:|:---:|:---:|:---:|:---:|
+| **Baja (640 px)** | `480 × 640` | `314 × 292` | 96,7 % | 25,28 % | 248 ms |
+| **Media (1024 px)** | `768 × 1024` | `505 × 469` | 96,8 % | 22,46 % | 300 ms |
+| **Alta (2048 px, por defecto)** | `1536 × 2048` | `1009 × 936` | 96,7 % | **22,33 %** | 333 ms |
+| **Original (sensor)** | `3024 × 4032` | `1981 × 1844` | 96,4 % | 22,33 % | 447 ms |
+
+Desde la resolución media, la severidad apenas cambia; en baja el recorte queda por debajo de los 640 px que usa el modelo y la severidad sube unos 3 puntos. El modo **Alta** es el recomendado.
+
+En el emulador de Pixel 8, con las 109 fotos de prueba, el tiempo total por foto fue de **285 ms** (baja), **314 ms** (media) y **318 ms** (alta) en mediana, porque los modelos reciben siempre 480 y 640 px.
 
 ---
 
-## 6. Pantallazos y Funcionamiento Módulo por Módulo (Android & iOS)
+## 6. Desempeño del Modelo
 
-A continuación se presentan los módulos funcionales capturados en tiempo real en los dispositivos de prueba:
+Medido con la misma cadena de la app sobre la partición de prueba: **109 fotos** de frutos que no se usaron para entrenar, con las lesiones dibujadas a mano.
+
+| Cadena de la app | mAP50-95 lesiones | Severidad: error medio | Severidad: CCC | Grado: κ ponderado | Fotos en el grado correcto |
+|:---|:---:|:---:|:---:|:---:|:---:|
+| 0.3.0 (modelo anterior) | 0,044 | 16,3 pp | 0,143 | 0,100 | 36,7 % |
+| **0.4.0 (modelo v2)** | **0,319** | **5,2 pp** | **0,892** | **0,863** | **79,8 %** |
+
+Por tipo de lesión (Dice de píxeles dentro de la app): **sarna 0,88**, **mancha de aceite 0,78** y **antracnosis 0,49**. La antracnosis es la más difícil: el modelo encuentra menos de la mitad de su área y a veces la confunde con mancha de aceite. Las lesiones de sarna de pocos milímetros (menos del 1 % del fruto) pueden no detectarse.
+
+**Android e iOS dan el mismo resultado.** Con las cinco fotos de [`docs/fotos_prueba/`](fotos_prueba/), las dos versiones difieren en 0,3 puntos como máximo, porque usan el mismo archivo ONNX:
+
+| Foto | Severidad anotada | Android | iOS | Categoría |
+|:---|:---:|:---:|:---:|:---|
+| Antracnosis | 26,6 % | 22,7 % | 23,0 % | Daños moderados (II) |
+| Mancha de aceite | 24,0 % | 22,3 % | 22,4 % | Daños moderados (II) |
+| Antracnosis + mancha | 26,1 % | 24,9 % | 25,1 % | Daños moderados (II) |
+| Fruto sano | 0 % | 0 % | 0 % | Sano (Calidad Extra) |
+| Sarna pequeña | 2,9 % | 0 % | 0 % | Sano (Calidad Extra) |
+
+Los detalles (comparación de 7 modelos, intervalos de confianza, ajuste de hiperparámetros, tiempos en los emuladores) están en el [informe completo](informe/INFORME_GulupaScan_v2.md).
+
+---
+
+## 7. Pantallazos y Funcionamiento Módulo por Módulo (Android & iOS)
+
+Las capturas son de la app 0.4.0 en el **emulador de Pixel 8** (Android 17), analizando la foto de prueba con mancha de aceite. La versión iOS tiene los mismos módulos (ver la [sección 8](#8-versión-ios)).
 
 ### Módulo 1: Autenticación y Perfil del Productor
-Permite el registro e inicio de sesión local para asociar cada análisis fitosanitario a un productor, asistente técnico y finca específica. Los datos se almacenan de forma segura en `DataStore` (Android) y `UserDefaults` (iOS).
+Registro e inicio de sesión locales para asociar cada análisis a un productor, asistente técnico y finca. Los datos se guardan en el teléfono: `DataStore` (Android) y `UserDefaults` (iOS).
 
-| Pantalla de Acceso (Android) | Configuración de Perfil (iOS) |
+| Pantalla de bienvenida | Crear cuenta |
 |:---:|:---:|
-| ![Auth Android](assets/android_01_auth_inicio.png) | ![Perfil iOS](assets/ios_01_pantalla.png) |
+| ![Bienvenida](manual/assets/app_00_bienvenida.png) | ![Crear cuenta](manual/assets/app_01_crear_cuenta.png) |
 
 ---
 
-### Módulo 2: Cámara y Selector Dinámico de 5 Resoluciones
-Ofrece visor en tiempo real en proporción 4:3 con esquinas guía para centrar el fruto, enfoque táctil (*Tap-to-Focus*), control de flash, cambio de lente y la barra con los botones directos: **Baja·640p**, **Media·1024p**, **Alta·2K**, **Original** y **Ultra·2×2**, además de un botón de muestra rápida con la foto real.
+### Módulo 2: Cámara y Selector de 5 Resoluciones
+Al iniciar una exploración, la app pide el permiso de cámara (también se puede elegir una imagen de la galería). El visor 4:3 tiene esquinas guía para centrar el fruto, enfoque táctil, flash, cambio de lente y la barra de resolución: **Baja·640p**, **Media·1024p**, **Alta·2K**, **Original** y **Ultra·2×2**.
 
-| Visor de Cámara y Resoluciones (Android) |
-|:---:|
-| ![Camara Android](assets/android_02_camara_5_resoluciones.png) |
+| Permiso de cámara | Visor y selector de resolución |
+|:---:|:---:|
+| ![Permiso de cámara](manual/assets/app_02_permiso_camara.png) | ![Cámara](manual/assets/app_03_camara.png) |
 
 ---
 
 ### Módulo 3: Procesamiento en el Teléfono (ONNX Offline)
-Muestra una animación con los colores institucionales mientras los hilos de CPU ejecutan la inferencia. Si no hay conexión o falla la red, el sistema activa automáticamente el motor local ONNX sin interrumpir la labor del evaluador.
+Mientras corren los dos modelos se muestra una animación. Todo el análisis ocurre en el teléfono (etiqueta **«Modelo en teléfono (Offline)»**), sin enviar la foto a ningún servidor.
+
+| Procesando |
+|:---:|
+| ![Procesando](manual/assets/app_05_procesando.png) |
 
 ---
 
 ### Módulo 4: Tipos de Daño Detectados
-Presenta un desglose jerárquico de las clases identificadas sobre el fruto analizado. En la muestra real evaluada, identifica con precisión:
-- **Sarna (Roña) — *Cladosporium spp.*:** **36.3%** del área total.
-- **Fruto sano:** **63.7%** del área evaluada.
-- Tarjeta de recomendación de encuadre en caso de que el fruto ocupe un área menor a la óptima.
+Muestra el fruto aislado con cada lesión coloreada y el porcentaje del área por tipo. En la foto de prueba:
+- **Mancha de aceite** (*Xanthomonas axonopodis*): **22,3 %** del área analizada.
+- **Fruto sano:** **77,7 %**.
+
+| Tipos de daño detectados |
+|:---:|
+| ![Tipos de daño](manual/assets/app_04_tipos_dano.png) |
 
 ---
 
 ### Módulo 5: Detalle del Daño y Escala Visual de Severidad 1–10
-Proporciona la ficha técnica fitopatológica de la enfermedad detectada, describiendo la etiología de las lesiones corchosas y ubicando el nivel de daño en la **escala estandarizada de 1 a 10**:
-- **Nivel 8 de 10:** Severidad Alta (> 40% del área según tabla de umbrales fitosanitarios).
+Ficha del daño seleccionado: descripción de los síntomas y ubicación en la **escala de 1 a 10**. En la foto de prueba, la mancha de aceite queda en el **grado 7 de 10** (*Moderada-Alta*, 21–40 %), con un área afectada del **22,3 %**.
+
+| Detalle del daño y escala de severidad |
+|:---:|
+| ![Detalle del daño](manual/assets/app_08_detalle_dano.png) |
 
 ---
 
 ### Módulo 6: Resultado Final, Exportación PDF y Compartir
-Resume el dictamen global del lote o fruto:
-- **Dictamen:** *Fruto con daños severos (Descarte / Industria)*.
-- **Acciones disponibles:** Guardar en historial, exportar informe técnico formal en **PDF** con membrete, descargar imagen original o procesada y compartir directamente por **WhatsApp** o correo electrónico.
+Resume el dictamen del fruto:
+- **Clasificación general:** *Fruto con daños moderados (Categoría II)*, daño moderado (10–30 %): evaluar destino agroindustrial o mercado local y aplicar control fitosanitario preventivo.
+- **Resumen de daños:** porcentaje por tipo de daño y de fruto sano.
+- **Acciones:** guardar el resultado, exportar el reporte en **PDF**, descargar la foto original o la procesada, compartir por redes o **WhatsApp**, ver los detalles técnicos o iniciar una nueva exploración.
+
+Si la severidad total es menor que 0,5 %, el fruto se clasifica como **Fruto sano (Calidad Extra)**.
+
+| Resultado final | Acciones (otra foto, con antracnosis) | Fruto sano |
+|:---:|:---:|:---:|
+| ![Resultado final](manual/assets/app_06_resultado_final.png) | ![Acciones del resultado](manual/assets/app_07_resultado_acciones.png) | ![Fruto sano](manual/assets/app_17_resultado_sano.png) |
 
 ---
 
-### Módulo 7: Métricas Técnicas y Diagnóstico del Modelo
-Diseñado para ingenieros agrónomos, desarrolladores e investigadores. Despliega una auditoría de rendimiento en tiempo real:
-- **Motor:** `YOLOv8n-seg On-Device (ONNX CPU Execution Provider)`.
-- **Tiempo Etapa A (Fruto):** `1463 ms`.
-- **Tiempo Etapa B (Lesiones):** `950 ms`.
-- **Tiempo total de cómputo:** `2413 ms` (0.4 FPS en emulador).
-- **Dimensiones de entrada procesadas:** `960 × 1280 px`.
-- **Peso de los modelos integrados:** `gulupa_fruto.onnx` (3.2 MB) y `gulupa_lesiones.onnx` (3.3 MB).
+### Módulo 7: Detalles Técnicos y Métricas de Inferencia
+Para agrónomos, desarrolladores e investigadores. Muestra las imágenes intermedias (foto original, fruto aislado por el Modelo A, recorte y resultado final) y las métricas del análisis. En la foto de prueba, en el emulador de Pixel 8:
+- **Motor:** `YOLO26n-seg On-Device (ONNX CPU)` · **Diagnóstico principal:** mancha de aceite.
+- **Confianza de detección:** 95 % · **confianza de localización:** 96 %.
+- **Tiempo Modelo A:** 220 ms · **Modelo B:** 465 ms · **total:** 685 ms (primer análisis tras abrir la app; con los modelos ya cargados la foto completa tarda unos 300 ms).
+- **Resolución de la foto:** `1536 × 2048 px` · **lado mayor del recorte:** 1010 px.
+- **Peso de los modelos:** `gulupa_fruto` 3,1 MB int8 · `gulupa_lesiones` 10,7 MB fp32.
 
----
-
-### Módulo 8: Historial Local de Diagnósticos
-Almacena cronológicamente todos los escaneos realizados en la finca, indicando fecha, hora, diagnóstico dominante, severidad porcentual y estado de sincronización.
-
-| Historial Local (Android) |
-|:---:|
-| ![Historial](assets/android_06_historial.png) |
-
----
-
-### Módulo 9: Alertas Fitosanitarias y Umbrales Críticos
-Notifica al agricultor cuando la presencia de una plaga o patógeno sobrepasa los niveles de daño económico permisibles para exportación, sugiriendo medidas de manejo integrado de plagas (MIP).
-
-| Centro de Alertas (Android) |
-|:---:|
-| ![Alertas](assets/android_07_alertas.png) |
-
----
-
-### Módulo 10: Perfil, Configuración y Personalización
-Permite alternar entre idioma **Español** e **Inglés**, cambiar la paleta de colores de la interfaz, gestionar los datos del productor (nombre, rol, finca, ubicación) y seleccionar el servidor de respaldo en caso de requerir sincronización remota.
-
-| Perfil de Usuario | Configuración y Preferencias |
+| Imágenes del pipeline | Métricas de inferencia |
 |:---:|:---:|
-| ![Perfil](assets/android_08_perfil.png) | ![Configuracion](assets/android_09_configuracion.png) |
+| ![Detalles técnicos](manual/assets/app_09_detalles_tecnicos.png) | ![Métricas](manual/assets/app_10_metricas.png) |
 
 ---
 
-### Módulo 11: Guía de Toma de Fotografías
-Proporciona instrucciones ilustradas al operario para asegurar fotografías homogéneas: iluminación natural difusa, distancia de 20 a 30 cm, encuadre centrado y enfoque nítido sobre la cáscara.
+### Módulo 8: Información Técnica y Desempeño Medido
+Explica paso a paso cómo funciona la IA (captura, Modelo A, recorte, Modelo B, máscaras y severidad) y muestra al usuario el **desempeño medido** en las 109 fotos de prueba: CCC 0,89, error medio de 5,2 pp, κ 0,86 y el Dice por tipo de lesión, con la advertencia de que la antracnosis es la lesión que peor se delimita.
 
-| Guía de Uso y Buenas Prácticas |
+| Cómo funciona la IA | Desempeño medido |
+|:---:|:---:|
+| ![Información técnica](manual/assets/app_10a_info_tecnica.png) | ![Desempeño](manual/assets/app_10b_desempeno.png) |
+
+---
+
+### Módulo 9: Historial Local de Diagnósticos
+Guarda en el teléfono todos los análisis, con fecha, hora, clasificación y severidad total. Cada reporte se puede abrir de nuevo o eliminar.
+
+| Mis reportes anteriores |
 |:---:|
-| ![Guia](assets/android_10_guia_uso.png) |
+| ![Historial](manual/assets/app_11_historial.png) |
 
 ---
 
-### Módulo 12: Información Técnica del Equipo y Créditos
-Documenta la autoría científica y tecnológica del proyecto en la Universidad Nacional de Colombia, detallando las publicaciones, versiones de software y directores de investigación.
+### Módulo 10: Alertas Fitosanitarias
+Avisa cuando un fruto supera los umbrales de severidad e incluye consejos agronómicos; por ejemplo, revisar el lote cuando varios frutos muestren severidad mayor al 10 %.
+
+| Alertas y notificaciones |
+|:---:|
+| ![Alertas](manual/assets/app_12_alertas.png) |
 
 ---
 
-## 7. Arquitectura de Software y Código Fuente
+### Módulo 11: Perfil, Configuración y Personalización
+El perfil reúne los datos del productor (nombre, rol, ubicación, hectáreas y contacto). En **Configuración** se elige el idioma (**Español** o **Inglés**), el tema visual (**Verde campo** o **Morado gulupa**) y la resolución de cámara y procesamiento.
 
-### Diagrama de Módulos (Android)
-- **`MainActivity.kt`**: Enrutador central Jetpack Compose Navigation, temas y localización en tiempo real con [`LocalizedContext`](file:///Users/joaquinguillermoramirez-gil/AndroidStudioProjects/MyApplication/app/src/main/java/co/edu/unal/gulupascan/MainActivity.kt).
-- **`CameraScreen.kt`**: Integración con CameraX 1.4, gestión de ciclo de vida del sensor y selector rápido de resolución [`AnalysisResolution`](file:///Users/joaquinguillermoramirez-gil/AndroidStudioProjects/MyApplication/app/src/main/java/co/edu/unal/gulupascan/ui/screens/CameraScreen.kt).
-- **`OnnxAnalyzer.kt`**: Pipeline de visión artificial con tensores ONNX Runtime, decodificación de matrices de prototipos y generación de máscaras de segmentación.
-- **`PdfReportGenerator.kt`**: Generador vectorial de informes técnicos fitosanitarios listos para imprimir o remitir al ICA / exportadora.
-
-### Diagrama de Módulos (iOS)
-- **`GulupaScanApp.swift`**: Ciclo de vida SwiftUI, vistas declarativas y navegación multi-tab.
-- **`GulupaAnalyzer.swift`**: Implementación nativa en Swift del pipeline en cascada utilizando el pod/paquete oficial `onnxruntime-swift`.
+| Perfil de usuario | Configuración y preferencias |
+|:---:|:---:|
+| ![Perfil](manual/assets/app_13_perfil.png) | ![Configuración](manual/assets/app_14_configuracion.png) |
 
 ---
 
-## 8. Instrucciones de Compilación y Ejecución
+### Módulo 12: Guía de Toma de Fotografías
+Instrucciones para obtener fotos comparables: un solo fruto por foto, retirar el polvo o la humedad sin frotar la cáscara, preferir luz natural difusa y evitar el sol directo y los reflejos.
 
-### Para Android:
+| Instrucciones de uso |
+|:---:|
+| ![Instrucciones](manual/assets/app_15_instrucciones.png) |
+
+---
+
+### Módulo 13: Acerca de Nosotros
+Presenta la misión de la herramienta y al equipo de la Universidad Nacional de Colombia (Facultades de Ciencias Agrarias e Ingeniería), con el apoyo del **Laboratorio de Agrocomputación y Análisis Epidemiológico**. Ver la [sección 2](#2-autoría-equipo-y-apoyo-institucional).
+
+| Acerca de nosotros |
+|:---:|
+| ![Acerca](manual/assets/app_16_acerca.png) |
+
+---
+
+## 8. Versión iOS
+
+La versión iOS (SwiftUI) tiene los mismos módulos y usa los mismos modelos, umbrales y cálculo de severidad. Se probó en el **simulador de iPhone 18 Pro** (iOS 27.2) con las cinco fotos de prueba: la severidad coincide con la de Android con una diferencia máxima de 0,3 puntos (ver la [sección 6](#6-desempeño-del-modelo)).
+
+![Android arriba, iOS abajo](manual/assets/android_ios_pantallas.png)
+
+*Arriba, Android (emulador de Pixel 8); abajo, iOS (simulador de iPhone): captura, lesiones segmentadas, clasificación, detalles técnicos, desempeño medido e historial.*
+
+| Perfil (iOS) |
+|:---:|
+| ![Perfil iOS](manual/assets/ios_01_pantalla.png) |
+
+> [!NOTE]
+> En un simulador, la exactitud es la de un teléfono, porque el modelo y el cálculo son los mismos; los tiempos, en cambio, son los del computador donde corre el simulador. La guía paso a paso para correr la app en los emuladores está en [`GUIA_SIMULACION_ANDROID_IOS.md`](GUIA_SIMULACION_ANDROID_IOS.md).
+
+---
+
+## 9. Arquitectura de Software y Código Fuente
+
+### Android (`app/android/`)
+- **`MainActivity.kt`**: navegación con Jetpack Compose, temas e idioma en tiempo real ([`LocalizedContext`](../app/src/main/java/co/edu/unal/gulupascan/MainActivity.kt)).
+- **`CameraScreen.kt`**: CameraX 1.4 y selector de resolución [`AnalysisResolution`](../app/src/main/java/co/edu/unal/gulupascan/ui/screens/CameraScreen.kt).
+- **`OnnxAnalyzer.kt`**: la cadena de análisis con ONNX Runtime Android 1.20 (CPU, 4 hilos): Modelo A, recorte con fondo gris 114, Modelo B, plan B, decodificación de máscaras y severidad.
+- **`ModeloInfo.kt`**: pesos y métricas del modelo que muestra la app; lo genera `entrenamiento/codigo/13_assets_app.py`.
+- **`PdfReportGenerator.kt`**: reporte técnico en PDF.
+
+### iOS (`iosApp/`)
+- **`GulupaScanApp.swift`**: ciclo de vida SwiftUI, vistas y navegación por pestañas.
+- **`GulupaAnalyzer.swift`**: la misma cadena en Swift con ONNX Runtime (paquete de Swift Package Manager; el módulo se importa como `OnnxRuntimeBindings`).
+- **`ModeloInfo.swift`**: pesos y métricas del modelo, generado por el mismo script que la versión Android.
+
+### Modelos
+- `app/android/app/src/main/assets/` e `iosApp/GulupaScan/Resources/`: `gulupa_fruto.onnx`, `gulupa_lesiones.onnx` y sus metadatos (`metadata_*.json`, con el `sha256`).
+- Fichas técnicas: [`models/MODELO_A_FRUTO.md`](../models/MODELO_A_FRUTO.md) y [`models/MODELO_B_LESIONES.md`](../models/MODELO_B_LESIONES.md).
+
+---
+
+## 10. Instrucciones de Compilación y Ejecución
+
+Los modelos se guardan con **Git LFS**. Después de clonar, ejecute `git lfs pull`; si no, los `.onnx` quedan como archivos de texto de pocos bytes y la app no puede analizar.
+
+### Android
 ```bash
-# Compilar APK de depuración con modelos ONNX vinculados
+# Compilar el APK de depuración
+cd app/android
 ./gradlew app:assembleDebug
 
-# Instalar y ejecutar en el dispositivo conectado o emulador
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+# Instalar y abrir en el teléfono conectado o en el emulador
+adb install -r app/android/app/build/outputs/apk/debug/app-debug.apk
 adb shell am start -n co.edu.unal.gulupascan/.MainActivity
 ```
 
-### Para iOS (macOS con Xcode):
+### iOS (macOS con Xcode)
 ```bash
 cd iosApp
-# Generar el proyecto Xcode a partir de project.yml
-xcodegen generate
+xcodebuild -project GulupaScan.xcodeproj -scheme GulupaScan \
+           -destination 'platform=iOS Simulator,name=iPhone 18 Pro' build
+```
+También se puede abrir `iosApp/GulupaScan.xcodeproj` en Xcode, elegir un simulador de iPhone y pulsar **Run**. Los pasos completos, con las capturas esperadas, están en [`GUIA_SIMULACION_ANDROID_IOS.md`](GUIA_SIMULACION_ANDROID_IOS.md).
 
-# Compilar e instalar en iPhone Simulator
-xcodebuild -project GulupaScan.xcodeproj -scheme GulupaScan -destination 'platform=iOS Simulator,name=iPhone 17' build
-xcrun simctl install "iPhone 17" build/Build/Products/Debug-iphonesimulator/GulupaScan.app
-xcrun simctl launch "iPhone 17" co.edu.unal.gulupascan
+### Regenerar las imágenes y los formatos de este manual
+```bash
+python scripts/generar_manual.py                  # imágenes del pipeline (sección 4 y 5)
+python scripts/generar_documentos_completos.py    # HTML, PDF y Word de este manual
 ```
 
 ---
-*Manual generado y validado automáticamente con activos de inferencia real de GulupaScan.*
+*Manual de GulupaScan 0.4.0. Las imágenes del pipeline se generan con los modelos ONNX de la app; las capturas son de la app en el emulador de Pixel 8.*
